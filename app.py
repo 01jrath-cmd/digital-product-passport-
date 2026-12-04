@@ -363,11 +363,22 @@ def hazard_meter(meter):
     components.html(html, height=720)
 
 
-def second_life_road(data):
+def second_life_road(data, device_id):
     """Second-Life Journey Road (second_life.html): pick a use and upgrades, the device drives to its finish line."""
     with open("second_life.html", encoding="utf-8") as f:
-        html = f.read().replace("__DATA__", json.dumps({**data, "ui": ui("road")}, ensure_ascii=False))
+        html = f.read().replace("__DATA__", json.dumps(
+            {**data, "ui": ui("road"), "device_id": device_id, "lang": current_lang()}, ensure_ascii=False))
     components.html(html, height=560)
+
+
+def algorithm_page(d):
+    """'View algorithm' page: explains how the Journey Road number is calculated (algorithm.html)."""
+    st.markdown(f'<a href="?id={d["id"]}&lang={current_lang()}" target="_self">← {d["device"]} passport</a>',
+                unsafe_allow_html=True)
+    data = {k: d.get(k) for k in ("id", "device", "year", "condition", "status", "second_life")}
+    with open("algorithm.html", encoding="utf-8") as f:
+        html = f.read().replace("__DATA__", json.dumps(data, ensure_ascii=False))
+    components.html(html, height=3200)
 
 
 def table_of_contents(d):
@@ -466,7 +477,7 @@ def passport_page(d, prices, sources):
         c3.metric(ui("metal_value"), f"Rs {sum(r[3] for r in rows):,.0f}")
 
     if d.get("second_life"):                # Journey Road: how long a second life can last
-        second_life_road(d["second_life"])
+        second_life_road(d["second_life"], d["id"])
     else:
         st.markdown(f"**{ui('lifecycle')}**")
         step = STATUS_STEPS.index(d["status"]) if d["status"] in STATUS_STEPS else 0
@@ -740,6 +751,8 @@ if item_id:
     device = find_device(devices, item_id)
     if device is None:
         st.error(ui("not_found").format(id=item_id))
+    elif st.query_params.get("view") == "algorithm" and device.get("second_life"):
+        algorithm_page(device)
     else:
         passport_page(device, prices, sources)
 else:

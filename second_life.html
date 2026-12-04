@@ -9,6 +9,12 @@
   #sl * { box-sizing:border-box; }
   #sl h2 { font-size:18px; margin:0 0 2px; font-weight:700; }
   #sl .sub { color:var(--muted); font-size:13.5px; margin:0 0 6px; }
+  #sl .head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+  #sl .algo { flex:0 0 auto; text-decoration:none; font-weight:700; font-size:13.5px; color:#fff; white-space:nowrap;
+              background:linear-gradient(120deg,#0f172a,#1e3a8a); padding:8px 14px; border-radius:999px;
+              box-shadow:0 4px 12px rgba(30,58,138,.3); transition: transform .15s, box-shadow .15s; }
+  #sl .algo:hover { transform:translateY(-1px); box-shadow:0 6px 16px rgba(30,58,138,.4); }
+  @media (max-width:520px) { #sl .head { flex-direction:column; gap:6px; } #sl .algo { align-self:flex-end; font-size:12.5px; padding:7px 12px; } }
   #sl .road { position:relative; height:150px; margin:4px 4px 0; }
   #sl .track { position:absolute; left:0; right:0; top:70px; height:26px; background:#334155; border-radius:13px; overflow:hidden; }
   #sl .dash { position:absolute; left:0; right:0; top:12px; height:2px;
@@ -38,8 +44,10 @@
   #sl .note { font-size:11.5px; color:var(--muted); text-align:center; margin:10px 0 0; }
   @media (max-width:520px) { #sl .result .big { font-size:28px; } #sl .chip { font-size:13px; } }
 </style>
-  <h2 id="slTitle"></h2>
-  <p class="sub" id="slSub"></p>
+  <div class="head">
+    <div><h2 id="slTitle"></h2><p class="sub" id="slSub"></p></div>
+    <a class="algo" id="slAlgo" target="_blank" rel="noopener">⚙️ <span id="slAlgoTxt"></span></a>
+  </div>
   <div class="road" id="slRoad">
     <div class="track"><div id="slSegs"></div><div class="dash"></div></div>
     <div class="flag" id="slFlag">🏁</div>
@@ -76,6 +84,11 @@
   $("slTitle").textContent = T.title; $("slSub").textContent = T.sub; $("slTag").textContent = T.tag;
   $("slUseH").textContent = T.use_h; $("slUpH").textContent = T.up_h; $("slNote").textContent = T.note;
   $("slCar").textContent = D.icon || "💻";
+  $("slAlgoTxt").textContent = T.algo;
+  try {                                     // opens this device's algorithm page in a new tab
+    const loc = window.parent.location;
+    $("slAlgo").href = loc.origin + loc.pathname + "?id=" + encodeURIComponent(D.device_id) + "&lang=" + D.lang + "&view=algorithm";
+  } catch (e) { $("slAlgo").href = "?id=" + D.device_id + "&view=algorithm"; }
 
   const uses = $("slUses"), ups = $("slUps");
   D.uses.forEach(u => {

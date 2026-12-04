@@ -1,0 +1,247 @@
+<!-- "View algorithm" page for the Second-life Journey Road.
+     app.py replaces __DATA__ with this device's data (name, year, condition, status, second_life). -->
+<div id="al">
+<style>
+  #al { --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --card:rgba(255,255,255,.9); --code:#0b1220;
+        --green:#16a34a; --blue:#2563eb; --violet:#8b5cf6; --amber:#f59e0b; --rose:#e11d48; --teal:#0ea5a4;
+        font-family:"Source Sans 3","Segoe UI",Roboto,Arial,sans-serif; color:var(--ink); }
+  #al * { box-sizing:border-box; }
+  #al .card { background:var(--card); border-radius:16px; padding:18px 18px 16px; margin:0 0 16px;
+              box-shadow:0 4px 18px rgba(15,23,42,.07); }
+  #al .hero { background:linear-gradient(135deg,#0f172a,#1e3a8a 60%,#0e7490); color:#fff; }
+  #al .hero h1 { margin:6px 0 6px; font-size:26px; line-height:1.2; }
+  #al .hero p { margin:0; color:#cbd5e1; font-size:14.5px; }
+  #al .badges { display:flex; flex-wrap:wrap; gap:6px; }
+  #al .badge { font-size:11.5px; font-weight:700; letter-spacing:.5px; padding:3px 9px; border-radius:999px;
+               background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.25); }
+  #al h2 { font-size:17px; margin:0 0 10px; display:flex; align-items:center; gap:8px; }
+  #al h2 .n { display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--ink); color:#fff;
+              font-size:12.5px; align-items:center; justify-content:center; flex:0 0 auto; }
+  #al p, #al li { font-size:14.5px; line-height:1.6; }
+  #al .muted { color:var(--muted); }
+  #al table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  #al th, #al td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  #al th { background:#f1f5f9; font-weight:700; }
+  #al .tblwrap { overflow-x:auto; }
+  #al code, #al .mono { font-family:"JetBrains Mono",Consolas,"Courier New",monospace; }
+  #al .formula { background:#f8fafc; border:1px solid var(--line); border-radius:12px; padding:14px; text-align:center;
+                 font-family:"Cambria Math","Times New Roman",serif; font-size:20px; overflow-x:auto; }
+  #al .formula sub { font-size:12px; }
+  #al .where { font-size:13.5px; margin-top:10px; }
+  #al .where td:first-child { font-family:"Cambria Math","Times New Roman",serif; font-size:15px; white-space:nowrap; }
+  #al pre { background:var(--code); color:#e2e8f0; border-radius:12px; padding:14px; overflow-x:auto;
+            font-size:12.8px; line-height:1.55; margin:0; }
+  #al pre .k { color:#c084fc; } #al pre .f { color:#60a5fa; } #al pre .c { color:#64748b; } #al pre .s { color:#86efac; } #al pre .n { color:#fbbf24; }
+  #al .flow { width:100%; height:auto; display:block; }
+  #al .chips { display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 10px; }
+  #al .chip { border:1.5px solid var(--line); background:#fff; border-radius:10px; padding:6px 10px; font:inherit;
+              font-size:13px; cursor:pointer; color:var(--ink); }
+  #al .chip.on { border-color:var(--teal); background:#ecfeff; }
+  #al .chip:disabled { opacity:.4; cursor:not-allowed; }
+  #al .console { background:var(--code); color:#a7f3d0; border-radius:12px; padding:12px 14px; font-size:12.8px;
+                 line-height:1.6; min-height:180px; font-family:"JetBrains Mono",Consolas,monospace; white-space:pre-wrap; }
+  #al .console .dim { color:#64748b; } #al .console .out { color:#fde68a; font-weight:700; }
+  #al .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  #al .mini { border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#fff; }
+  #al .mini b { display:block; font-size:13.5px; margin-bottom:2px; }
+  #al .mini span { font-size:13px; color:var(--muted); }
+  #al .future { border:2px dashed #a5b4fc; background:rgba(238,242,255,.85); }
+  #al .tag { display:inline-block; font-size:11px; font-weight:800; letter-spacing:1px; color:#4338ca; background:#e0e7ff;
+             padding:2px 8px; border-radius:999px; margin-left:6px; vertical-align:middle; }
+  @media (max-width:560px) { #al .grid2 { grid-template-columns:1fr; } #al .hero h1 { font-size:21px; } #al .formula { font-size:16px; } }
+</style>
+
+<div class="card hero">
+  <div class="badges"><span class="badge">ALGORITHM</span><span class="badge">RULE-BASED ADDITIVE MODEL · v1</span><span class="badge">DETERMINISTIC</span></div>
+  <h1>How the Second-Life Journey Road is calculated</h1>
+  <p id="alDev"></p>
+</div>
+
+<div class="card">
+  <h2><span class="n">1</span>Problem statement</h2>
+  <p>Given one device and how it will be reused, estimate <b>how many more months it can stay useful</b> before it should be sent for safe recycling.
+     The answer is shown as a duration (months / years) on the Journey Road.</p>
+  <div class="grid2">
+    <div class="mini"><b>Input</b><span>Device record from the passport + the visitor's choice of use and upgrades</span></div>
+    <div class="mini"><b>Output</b><span>Second-life duration <span class="mono">L</span> in months, split by contribution (base + each upgrade)</span></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2><span class="n">2</span>Where the data comes from</h2>
+  <p class="muted">There is no separate server database. All data lives in <code>devices.json</code>, the same JSON file that builds every passport page.</p>
+  <div class="tblwrap"><table>
+    <tr><th>Data</th><th>Source</th><th>Used for</th></tr>
+    <tr><td>Year, condition, status</td><td><code>devices.json</code> → device record</td><td>Eligibility check (can it have a second life at all?)</td></tr>
+    <tr><td>Upgrade options: SSD possible, RAM up to 2 GB, removable battery, serviceable fan</td><td>Passport <b>section 6</b> (from the Dell owner's and service manual)</td><td>Which upgrades are allowed for this model</td></tr>
+    <tr><td>Battery life ≈ 300 charge cycles</td><td>Passport <b>section 1</b></td><td>Why a new battery adds only a little life</td></tr>
+    <tr><td>Base life per use, months added per upgrade</td><td><code>devices.json</code> → <code>second_life</code> (team estimates)</td><td>The numbers in the formula below</td></tr>
+  </table></div>
+</div>
+
+<div class="card">
+  <h2><span class="n">3</span>The model</h2>
+  <div class="formula">L = min( L<sub>max</sub> , B(u) + Σ<sub>k</sub> x<sub>k</sub> · Δ<sub>k</sub> )</div>
+  <div class="tblwrap"><table class="where">
+    <tr><td>L</td><td>predicted second-life duration (months)</td></tr>
+    <tr><td>u</td><td>chosen second-life use (home PC, lab PC, spare-parts donor)</td></tr>
+    <tr><td>B(u)</td><td>base life for that use: how long the device lasts with no upgrades</td></tr>
+    <tr><td>x<sub>k</sub> ∈ {0, 1}</td><td>1 if upgrade <i>k</i> is done, else 0</td></tr>
+    <tr><td>Δ<sub>k</sub></td><td>extra months that upgrade <i>k</i> adds</td></tr>
+    <tr><td>L<sub>max</sub> = 48</td><td>cap: no estimate goes beyond 4 years for a device this old</td></tr>
+  </table></div>
+  <p class="muted" style="margin-top:10px">Rule: if <i>u</i> = spare-parts donor, upgrades are ignored (x<sub>k</sub> = 0), because the laptop is taken apart instead of upgraded.</p>
+</div>
+
+<div class="card">
+  <h2><span class="n">4</span>Parameters for this device</h2>
+  <div class="tblwrap"><table id="alParams"></table></div>
+</div>
+
+<div class="card">
+  <h2><span class="n">5</span>Flowchart</h2>
+  <svg class="flow" viewBox="0 0 640 520" role="img" aria-label="Flowchart of the second-life algorithm">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#475569"/></marker></defs>
+    <g font-family="Segoe UI, Arial" font-size="13" text-anchor="middle">
+      <rect x="230" y="8" width="180" height="40" rx="20" fill="#0f172a"/><text x="320" y="33" fill="#fff" font-weight="700">Start: scan QR</text>
+      <rect x="210" y="74" width="220" height="44" rx="8" fill="#e0f2fe" stroke="#0284c7"/><text x="320" y="93">Load device record</text><text x="320" y="109" font-size="11.5" fill="#475569">devices.json</text>
+      <path d="M320 144 L410 184 L320 224 L230 184 Z" fill="#fef3c7" stroke="#d97706"/><text x="320" y="180">Working or</text><text x="320" y="196">repairable?</text>
+      <rect x="470" y="164" width="150" height="40" rx="8" fill="#ffe4e6" stroke="#e11d48"/><text x="545" y="189">L = 0 → Recycle</text>
+      <rect x="210" y="250" width="220" height="40" rx="8" fill="#e0f2fe" stroke="#0284c7"/><text x="320" y="275">Visitor picks use u</text>
+      <path d="M320 314 L410 352 L320 390 L230 352 Z" fill="#fef3c7" stroke="#d97706"/><text x="320" y="348">u = spare-parts</text><text x="320" y="364">donor?</text>
+      <rect x="20" y="332" width="170" height="40" rx="8" fill="#dcfce7" stroke="#16a34a"/><text x="105" y="357">L = B(u)</text>
+      <rect x="450" y="324" width="180" height="56" rx="8" fill="#dcfce7" stroke="#16a34a"/><text x="540" y="347">L = B(u) + Σ xₖ·Δₖ</text><text x="540" y="365" font-size="11.5" fill="#475569">add each chosen upgrade</text>
+      <rect x="210" y="414" width="220" height="36" rx="8" fill="#ede9fe" stroke="#7c3aed"/><text x="320" y="437">L = min(48, L)</text>
+      <rect x="210" y="470" width="220" height="40" rx="20" fill="#0f172a"/><text x="320" y="495" fill="#fff" font-weight="700">Draw Journey Road</text>
+    </g>
+    <g stroke="#475569" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+      <path d="M320 48 V72"/><path d="M320 118 V142"/><path d="M410 184 H468"/><path d="M320 224 V248"/><path d="M320 290 V312"/>
+      <path d="M230 352 H192"/><path d="M410 352 H448"/>
+      <path d="M105 372 V432 H208"/><path d="M540 380 V432 H432"/><path d="M320 450 V468"/>
+    </g>
+    <g font-family="Segoe UI, Arial" font-size="12" font-weight="700" fill="#475569">
+      <text x="438" y="176">No</text><text x="328" y="240">Yes</text><text x="206" y="344">Yes</text><text x="420" y="344">No</text>
+    </g>
+  </svg>
+</div>
+
+<div class="card">
+  <h2><span class="n">6</span>Pseudocode</h2>
+<pre><span class="k">function</span> <span class="f">second_life</span>(device, use, upgrades):
+    <span class="c"># Step 1: eligibility gate</span>
+    <span class="k">if</span> device.status == <span class="s">"Recycled"</span> <span class="k">or</span> device.condition == <span class="s">"Not repairable"</span>:
+        <span class="k">return</span> <span class="n">0</span>                              <span class="c"># no second life → recycle</span>
+
+    <span class="c"># Step 2: base life for the chosen use</span>
+    L ← device.second_life.uses[use].base
+
+    <span class="c"># Step 3: add each upgrade that was done</span>
+    <span class="k">if</span> <span class="k">not</span> device.second_life.uses[use].no_upgrades:
+        <span class="k">for</span> k <span class="k">in</span> upgrades:
+            L ← L + device.second_life.upgrades[k].add
+
+    <span class="c"># Step 4: cap for very old devices</span>
+    L ← <span class="f">min</span>(L, <span class="n">48</span>)
+
+    <span class="k">return</span> L                                <span class="c"># months → shown as years + months</span>
+
+<span class="c"># Time complexity: O(k), k = number of upgrades (here 4) → instant on any phone</span></pre>
+</div>
+
+<div class="card">
+  <h2><span class="n">7</span>Run it live</h2>
+  <p class="muted">Pick inputs and watch each step of the algorithm execute.</p>
+  <div class="chips" id="alUses"></div>
+  <div class="chips" id="alUps"></div>
+  <div class="console" id="alConsole"></div>
+</div>
+
+<div class="card">
+  <h2><span class="n">8</span>Assumptions and limitations</h2>
+  <ul>
+    <li>Light daily use (a few hours a day), as in the carbon-footprint section of the passport.</li>
+    <li>Upgrade effects are <b>added independently</b>; real interactions between parts are ignored.</li>
+    <li>The month values are <b>engineering estimates by the team</b>, reasoned from the device's specifications. They are not learned from a dataset, so they are a guide, not a guarantee.</li>
+    <li>The 4-year cap reflects that a 2006 laptop has many ageing parts (hinges, screen backlight, motherboard capacitors) that no upgrade fixes.</li>
+  </ul>
+</div>
+
+<div class="card future">
+  <h2><span class="n">9</span>Future scope: a machine-learning version <span class="tag">NOT BUILT YET</span></h2>
+  <p>With real data from many devices, the fixed numbers above could be <b>learned</b> instead of estimated:</p>
+  <div class="grid2">
+    <div class="mini"><b>① Collect data</b><span>For each device: age, hours used, hard-drive health (SMART), battery cycle count, repairs done, and the date it finally stopped working.</span></div>
+    <div class="mini"><b>② Features</b><span>Age, usage hours, drive health, battery wear, upgrades done, use type.</span></div>
+    <div class="mini"><b>③ Model</b><span>Survival analysis (e.g. Cox proportional-hazards) or a gradient-boosted regression to predict remaining months.</span></div>
+    <div class="mini"><b>④ Evaluate and deploy</b><span>Test on devices not used for training (error in months), then replace B(u) and Δₖ in this page with the model's predictions.</span></div>
+  </div>
+  <p class="muted" style="margin-top:10px">The present rule-based model is the first step: it defines the inputs and outputs that a learned model would later use.</p>
+</div>
+
+</div>
+
+<script>
+(function () {
+  const D = __DATA__, S = D.second_life, MAX = 48;
+  const NAMES = { linux:"Home PC (light Linux)", lab:"Offline lab / teaching PC", parts:"Spare-parts donor",
+                  ssd:"HDD → SATA SSD", ram:"RAM to 2 GB", clean:"Clean fan + thermal paste", batt:"New battery" };
+  const WHY = {
+    linux:"Daily home use wears parts faster than occasional lab use.",
+    lab:"Used a few hours a day for simple tasks, so parts age slowly.",
+    parts:"Working parts (RAM, charger, optical drive, keyboard) keep serving in other laptops after it is taken apart.",
+    ssd:"The old spinning hard drive is the part most likely to fail first; a solid-state drive has no moving parts (section 6: SATA, so an SSD fits).",
+    ram:"Fills both DDR2 slots to the 2 GB maximum (section 6), so a lightweight operating system runs smoothly for longer.",
+    clean:"Dust and dried thermal paste make an old laptop overheat; cleaning lowers temperatures and slows wear.",
+    batt:"Only adds portability: the original battery is rated for about 300 cycles (section 1), and the laptop can also run on its charger."
+  };
+  const fmt = m => { const y = Math.floor(m / 12), r = m % 12;
+    return (y ? y + (y > 1 ? " years" : " year") : "") + (y && r ? " " : "") + (r ? r + (r > 1 ? " months" : " month") : "") || "0 months"; };
+  const $ = id => document.getElementById(id);
+
+  $("alDev").textContent = D.device + " · made " + D.year + " · condition: " + D.condition + " · status: " + D.status;
+
+  // Parameter table
+  let rows = "<tr><th>Symbol</th><th>Item</th><th>Months</th><th>Reasoning</th></tr>";
+  S.uses.forEach(u => rows += `<tr><td class="mono">B(${u.id})</td><td>${NAMES[u.id]}</td><td><b>${u.base}</b></td><td>${WHY[u.id]}</td></tr>`);
+  S.upgrades.forEach(k => rows += `<tr><td class="mono">Δ(${k.id})</td><td>${NAMES[k.id]}</td><td><b>+${k.add}</b></td><td>${WHY[k.id]}</td></tr>`);
+  rows += `<tr><td class="mono">L<sub>max</sub></td><td>Maximum second life</td><td><b>${MAX}</b></td><td>Cap for a device made in ${D.year}.</td></tr>`;
+  $("alParams").innerHTML = rows;
+
+  // Live run
+  let use = S.default_use || S.uses[0].id; const on = new Set();
+  const uses = $("alUses"), ups = $("alUps");
+  S.uses.forEach(u => { const b = document.createElement("button"); b.className = "chip" + (u.id === use ? " on" : "");
+    b.textContent = "use = " + u.id; b.title = NAMES[u.id];
+    b.onclick = () => { use = u.id; [...uses.children].forEach(c => c.classList.remove("on")); b.classList.add("on"); run(); };
+    uses.appendChild(b); });
+  S.upgrades.forEach(k => { const b = document.createElement("button"); b.className = "chip"; b.textContent = "+ " + k.id; b.title = NAMES[k.id];
+    b.onclick = () => { on.has(k.id) ? on.delete(k.id) : on.add(k.id); b.classList.toggle("on"); run(); };
+    ups.appendChild(b); });
+
+  let timer = [];
+  function run() {
+    timer.forEach(clearTimeout); timer = [];
+    const u = S.uses.find(x => x.id === use);
+    [...ups.children].forEach(b => b.disabled = !!u.no_upgrades);
+    const lines = [], eligible = D.status !== "Recycled" && D.condition.toLowerCase() !== "not repairable";
+    lines.push(`<span class="dim">$ second_life(device="${D.id}", use="${use}", upgrades=[${[...on].map(x => '"' + x + '"').join(", ")}])</span>`);
+    lines.push(`[1] eligibility: condition="${D.condition}", status="${D.status}" → ${eligible ? "PASS" : "FAIL → return 0"}`);
+    let L = 0;
+    if (eligible) {
+      L = u.base; lines.push(`[2] base life B(${use}) = ${u.base} → L = ${L}`);
+      if (u.no_upgrades) lines.push(`[3] use is spare-parts donor → upgrades ignored`);
+      else if (!on.size) lines.push(`[3] no upgrades selected → L = ${L}`);
+      else S.upgrades.forEach(k => { if (on.has(k.id)) { L += k.add; lines.push(`[3] + Δ(${k.id}) = ${k.add} → L = ${L}`); } });
+      const capped = Math.min(L, MAX); lines.push(`[4] L = min(${MAX}, ${L}) = ${capped}`); L = capped;
+    }
+    lines.push(`<span class="out">→ output: ${L} months = ${fmt(L)} of second life</span>`);
+    const box = $("alConsole"); box.innerHTML = "";
+    lines.forEach((ln, i) => timer.push(setTimeout(() => { box.innerHTML += ln + "\n"; }, i * 260)));
+  }
+  run();
+
+  function fit() { try { window.frameElement.style.height = $("al").offsetHeight + 8 + "px"; } catch (e) {} }
+  window.addEventListener("load", fit); window.addEventListener("resize", fit); setTimeout(fit, 300);
+  new ResizeObserver(fit).observe($("al"));
+})();
+</script>
