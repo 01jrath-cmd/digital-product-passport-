@@ -1,0 +1,193 @@
+<!-- "View algorithm" page for the Hazard-o-meter.
+     app.py replaces __DATA__ with this device's data (id, device, hazard_meter). -->
+<div id="al">
+<style>
+  #al { --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --card:rgba(255,255,255,.9); --code:#0b1220;
+        font-family:"Source Sans 3","Segoe UI",Roboto,Arial,sans-serif; color:var(--ink); }
+  #al * { box-sizing:border-box; }
+  #al .card { background:var(--card); border-radius:16px; padding:18px 18px 16px; margin:0 0 16px;
+              box-shadow:0 4px 18px rgba(15,23,42,.07); }
+  #al .hero { background:linear-gradient(135deg,#141526,#3b1d5e 55%,#9f1239); color:#fff; }
+  #al .hero h1 { margin:6px 0 6px; font-size:26px; line-height:1.2; }
+  #al .hero p { margin:0; color:#e2d9f3; font-size:14.5px; }
+  #al .badges { display:flex; flex-wrap:wrap; gap:6px; }
+  #al .badge { font-size:11.5px; font-weight:700; letter-spacing:.5px; padding:3px 9px; border-radius:999px;
+               background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.25); }
+  #al h2 { font-size:17px; margin:0 0 10px; display:flex; align-items:center; gap:8px; }
+  #al h2 .n { display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--ink); color:#fff;
+              font-size:12.5px; align-items:center; justify-content:center; flex:0 0 auto; }
+  #al p, #al li { font-size:14.5px; line-height:1.6; }
+  #al .muted { color:var(--muted); }
+  #al table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  #al th, #al td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  #al th { background:#f1f5f9; font-weight:700; }
+  #al .tblwrap { overflow-x:auto; }
+  #al code, #al .mono { font-family:"JetBrains Mono",Consolas,"Courier New",monospace; }
+  #al .formula { background:#f8fafc; border:1px solid var(--line); border-radius:12px; padding:12px 14px; text-align:center;
+                 font-family:"Cambria Math","Times New Roman",serif; font-size:19px; overflow-x:auto; margin:0 0 8px; }
+  #al .formula small { display:block; font-family:"Source Sans 3","Segoe UI",Arial,sans-serif; font-size:12px; color:var(--muted); margin-top:2px; }
+  #al .where { font-size:13.5px; margin-top:6px; }
+  #al .where td:first-child { font-family:"Cambria Math","Times New Roman",serif; font-size:15px; white-space:nowrap; }
+  #al .lv { display:inline-block; font-size:11.5px; font-weight:800; letter-spacing:.5px; color:#fff; padding:2px 8px; border-radius:999px; white-space:nowrap; }
+  #al .dot { display:inline-block; width:11px; height:11px; border-radius:50%; vertical-align:-1px; margin-right:4px; }
+  #al pre { background:var(--code); color:#e2e8f0; border-radius:12px; padding:14px; overflow-x:auto;
+            font-size:12.8px; line-height:1.55; margin:0; }
+  #al pre .k { color:#c084fc; } #al pre .f { color:#60a5fa; } #al pre .c { color:#64748b; } #al pre .s { color:#86efac; } #al pre .n { color:#fbbf24; }
+  #al .flow { width:100%; height:auto; display:block; }
+  #al .chips { display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 10px; }
+  #al .chip { border:1.5px solid var(--line); background:#fff; border-radius:10px; padding:6px 10px; font:inherit;
+              font-size:13px; cursor:pointer; color:var(--ink); }
+  #al .chip.on { border-color:#be123c; background:#fff1f2; }
+  #al .console { background:var(--code); color:#a7f3d0; border-radius:12px; padding:12px 14px; font-size:12.8px;
+                 line-height:1.6; min-height:200px; font-family:"JetBrains Mono",Consolas,monospace; white-space:pre-wrap; }
+  #al .console .dim { color:#64748b; } #al .console .out { color:#fde68a; font-weight:700; }
+  @media (max-width:560px) { #al .hero h1 { font-size:21px; } #al .formula { font-size:16px; } }
+</style>
+
+<div class="card hero">
+  <div class="badges"><span class="badge">ALGORITHM</span><span class="badge">MEAN-SCORE MODEL · v1</span><span class="badge">DETERMINISTIC</span></div>
+  <h1>How the Hazard-o-meter score is calculated</h1>
+  <p id="alDev"></p>
+</div>
+
+<div class="card">
+  <h2><span class="n">1</span>The model</h2>
+  <div class="formula">H = round( (1/n) · Σ<sub>i=1..n</sub> s<sub>i</sub> , 1 )<small>Overall hazard score</small></div>
+  <div class="formula">hue(v) = 120° × ( 1 − (v − 1) / 9 )<small>Colour: 120° = green, 60° = yellow, 0° = red</small></div>
+  <div class="formula">θ(v) = 135° + (v − 1) / 9 × 270°<small>Needle angle on the 270° dial</small></div>
+  <div class="tblwrap"><table class="where">
+    <tr><td>n</td><td>number of hazardous substances listed for this device</td></tr>
+    <tr><td>s<sub>i</sub> ∈ {1 … 10}</td><td>hazard score of substance <i>i</i>, stored in <code>devices.json</code></td></tr>
+    <tr><td>H</td><td>overall score shown on the "Overall" chip (average, 1 decimal place)</td></tr>
+    <tr><td>v</td><td>the score being displayed (one substance, or H)</td></tr>
+  </table></div>
+  <h3 style="font-size:14px;margin:14px 0 6px">Level rule</h3>
+  <div class="tblwrap"><table id="alLevels"></table></div>
+  <p class="muted" style="margin:10px 0 0" id="alNote"></p>
+</div>
+
+<div class="card">
+  <h2><span class="n">2</span>Parameters for this device</h2>
+  <div class="tblwrap"><table id="alParams"></table></div>
+</div>
+
+<div class="card">
+  <h2><span class="n">3</span>Flowchart</h2>
+  <svg class="flow" viewBox="0 0 640 580" role="img" aria-label="Flowchart of the Hazard-o-meter algorithm">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#475569"/></marker></defs>
+    <g font-family="Segoe UI, Arial" font-size="13" text-anchor="middle">
+      <rect x="230" y="8" width="180" height="40" rx="20" fill="#0f172a"/><text x="320" y="33" fill="#fff" font-weight="700">Start: scan QR</text>
+      <rect x="200" y="72" width="240" height="44" rx="8" fill="#e0f2fe" stroke="#0284c7"/><text x="320" y="91">Load substances + scores sᵢ</text><text x="320" y="107" font-size="11.5" fill="#475569">devices.json → hazard_meter</text>
+      <path d="M320 140 L410 180 L320 220 L230 180 Z" fill="#fef3c7" stroke="#d97706"/><text x="320" y="176">More than one</text><text x="320" y="192">substance?</text>
+      <rect x="470" y="160" width="150" height="40" rx="8" fill="#f1f5f9" stroke="#64748b"/><text x="545" y="185">No "Overall" chip</text>
+      <rect x="180" y="244" width="280" height="44" rx="8" fill="#dcfce7" stroke="#16a34a"/><text x="320" y="263">H = round(mean(sᵢ), 1)</text><text x="320" y="279" font-size="11.5" fill="#475569">add it as the "Overall" chip</text>
+      <rect x="180" y="312" width="280" height="40" rx="8" fill="#e0f2fe" stroke="#0284c7"/><text x="320" y="337">Visitor picks a chip, presses GO</text>
+      <rect x="160" y="376" width="320" height="44" rx="8" fill="#ede9fe" stroke="#7c3aed"/><text x="320" y="395">Map score v → level, hue(v), θ(v)</text><text x="320" y="411" font-size="11.5" fill="#475569">level rule · colour formula · needle formula</text>
+      <rect x="180" y="444" width="280" height="40" rx="8" fill="#ffe4e6" stroke="#e11d48"/><text x="320" y="469">Animate needle to θ(v) in 2.6 s</text>
+      <rect x="190" y="508" width="260" height="44" rx="22" fill="#0f172a"/><text x="320" y="527" fill="#fff" font-weight="700">Show score, level</text><text x="320" y="543" fill="#cbd5e1" font-size="11.5">and the reason for that substance</text>
+    </g>
+    <g stroke="#475569" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+      <path d="M320 48 V70"/><path d="M320 116 V138"/><path d="M410 180 H468"/><path d="M320 220 V242"/>
+      <path d="M545 200 V332 H462"/><path d="M320 288 V310"/><path d="M320 352 V374"/><path d="M320 420 V442"/><path d="M320 484 V506"/>
+    </g>
+    <g font-family="Segoe UI, Arial" font-size="12" font-weight="700" fill="#475569">
+      <text x="438" y="172">No</text><text x="330" y="236">Yes</text>
+    </g>
+  </svg>
+</div>
+
+<div class="card">
+  <h2><span class="n">4</span>Pseudocode</h2>
+<pre><span class="k">function</span> <span class="f">build_meter</span>(device):
+    items ← device.hazard_meter.items            <span class="c"># [{name, score 1–10, reason}]</span>
+
+    <span class="c"># Step 1: overall score = average of all substances</span>
+    <span class="k">if</span> <span class="f">len</span>(items) > <span class="n">1</span>:
+        H ← <span class="f">round</span>(<span class="f">sum</span>(i.score <span class="k">for</span> i <span class="k">in</span> items) / <span class="f">len</span>(items), <span class="n">1</span>)
+        items.<span class="f">prepend</span>({name: <span class="s">"Overall"</span>, score: H})
+    <span class="k">return</span> items
+
+<span class="k">function</span> <span class="f">read</span>(v):                                  <span class="c"># v = score of the chosen chip</span>
+    <span class="c"># Step 2: level</span>
+    <span class="k">if</span>   v ≥ <span class="n">9</span>: level ← <span class="s">"SEVERE"</span>
+    <span class="k">elif</span> v ≥ <span class="n">7</span>: level ← <span class="s">"HIGH"</span>
+    <span class="k">elif</span> v ≥ <span class="n">5</span>: level ← <span class="s">"MODERATE–HIGH"</span>
+    <span class="k">elif</span> v ≥ <span class="n">3</span>: level ← <span class="s">"MODERATE"</span>
+    <span class="k">else</span>:      level ← <span class="s">"LOW"</span>
+
+    <span class="c"># Step 3: colour and needle position</span>
+    hue ← <span class="n">120</span> × (<span class="n">1</span> − (v − <span class="n">1</span>) / <span class="n">9</span>)                 <span class="c"># 120 = green … 0 = red</span>
+    θ   ← <span class="n">135</span> + (v − <span class="n">1</span>) / <span class="n">9</span> × <span class="n">270</span>                  <span class="c"># degrees on the dial</span>
+    <span class="k">return</span> level, hue, θ
+
+<span class="c"># Time complexity: O(n), n = number of substances → instant on any phone</span></pre>
+</div>
+
+<div class="card">
+  <h2><span class="n">5</span>Run it live</h2>
+  <p class="muted">Pick a chip and watch each step of the algorithm execute.</p>
+  <div class="chips" id="alChips"></div>
+  <div class="console" id="alConsole"></div>
+</div>
+</div>
+
+<script>
+(function () {
+  const D = __DATA__, M = D.hazard_meter, items = M.items, n = items.length;
+  const $ = id => document.getElementById(id);
+  const r1 = x => Math.round(x * 10) / 10;
+  const levelOf = v => v >= 9 ? "SEVERE" : v >= 7 ? "HIGH" : v >= 5 ? "MODERATE–HIGH" : v >= 3 ? "MODERATE" : "LOW";
+  const hueOf = v => 120 * (1 - (v - 1) / 9), angleOf = v => 135 + (v - 1) / 9 * 270;
+  const col = v => `hsl(${hueOf(v)}, 85%, 45%)`;
+  const colourName = h => h >= 90 ? "green" : h >= 60 ? "yellow-green" : h >= 40 ? "yellow" : h >= 20 ? "orange" : "red";
+  const pill = v => `<span class="lv" style="background:${col(v)}">${levelOf(v)}</span>`;
+  const sum = items.reduce((s, i) => s + i.score, 0), H = r1(sum / n);
+
+  $("alDev").textContent = D.device + " · " + n + " hazardous substance" + (n > 1 ? "s" : "") + " scored";
+  $("alNote").textContent = "How each score sᵢ is decided: " + (M.note || "");
+
+  // Level rule table
+  const rules = [["v ≥ 9", 9.5], ["7 ≤ v < 9", 8], ["5 ≤ v < 7", 6], ["3 ≤ v < 5", 4], ["v < 3", 2]];
+  $("alLevels").innerHTML = "<tr><th>Score v</th><th>Level</th><th>Colour</th></tr>" +
+    rules.map(r => `<tr><td class="mono">${r[0]}</td><td>${pill(r[1])}</td><td><span class="dot" style="background:${col(r[1])}"></span>${colourName(hueOf(r[1]))}</td></tr>`).join("");
+
+  // Parameters table
+  let rows = "<tr><th>Symbol</th><th>Substance</th><th>Score</th><th>Level</th><th>Reasoning</th></tr>";
+  items.forEach((it, i) => rows += `<tr><td class="mono">s<sub>${i + 1}</sub></td><td>${it.name}</td><td><b>${it.score}</b></td><td>${pill(it.score)}</td><td>${it.reason}</td></tr>`);
+  if (n > 1) rows += `<tr><td class="mono">H</td><td>Overall</td><td><b>${H}</b></td><td>${pill(H)}</td><td>(${items.map(i => i.score).join(" + ")}) / ${n} = ${H}</td></tr>`;
+  $("alParams").innerHTML = rows;
+
+  // Live run
+  const chips = $("alChips"), choices = (n > 1 ? [{ name:"Overall", score:H, overall:true }] : []).concat(items);
+  let pick = choices[0], timer = [];
+  choices.forEach((c, i) => { const b = document.createElement("button"); b.className = "chip" + (i === 0 ? " on" : "");
+    b.textContent = c.name; b.onclick = () => { pick = c; [...chips.children].forEach(x => x.classList.remove("on")); b.classList.add("on"); run(); };
+    chips.appendChild(b); });
+
+  function run() {
+    timer.forEach(clearTimeout); timer = [];
+    const L = [], v = pick.score;
+    L.push(`<span class="dim">$ hazard_meter(device="${D.id}", pick="${pick.name}")</span>`);
+    L.push(`[1] load ${n} substance${n > 1 ? "s" : ""} from devices.json → scores = [${items.map(i => i.score).join(", ")}]`);
+    if (pick.overall) {
+      L.push(`[2] sum = ${items.map(i => i.score).join(" + ")} = ${sum}`);
+      L.push(`[3] mean = ${sum} / ${n} = ${(sum / n).toFixed(3).replace(/\.?0+$/, "")} → round(·, 1) = ${H}`);
+    } else {
+      L.push(`[2] pick "${pick.name}" → v = ${v}`);
+    }
+    const s = pick.overall ? 4 : 3, h = hueOf(v), a = angleOf(v);
+    const rule = v >= 9 ? "v ≥ 9" : v >= 7 ? "v ≥ 7" : v >= 5 ? "v ≥ 5" : v >= 3 ? "v ≥ 3" : "v < 3";
+    L.push(`[${s}] level(${v}): ${rule} → ${levelOf(v)}`);
+    L.push(`[${s + 1}] hue = 120 × (1 − ${r1(v - 1)}/9) = ${h.toFixed(1)}° <span style="color:${col(v)}">●</span> ${colourName(h)}`);
+    L.push(`[${s + 2}] θ = 135 + ${r1(v - 1)}/9 × 270 = ${a.toFixed(1)}°`);
+    L.push(`<span class="out">→ output: ${v.toFixed(1)} / 10 · ${levelOf(v)}</span>`);
+    const box = $("alConsole"); box.innerHTML = "";
+    L.forEach((ln, i) => timer.push(setTimeout(() => { box.innerHTML += ln + "\n"; }, i * 260)));
+  }
+  run();
+
+  function fit() { try { window.frameElement.style.height = $("al").offsetHeight + 8 + "px"; } catch (e) {} }
+  window.addEventListener("load", fit); window.addEventListener("resize", fit); setTimeout(fit, 300);
+  new ResizeObserver(fit).observe($("al"));
+})();
+</script>

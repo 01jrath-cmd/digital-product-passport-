@@ -92,7 +92,8 @@
         "LOW"
       ],
       "overall": "Overall",
-      "overall_why": "Average of all hazardous substances in this device."
+      "overall_why": "Average of all hazardous substances in this device.",
+      "algo": "View algorithm"
     },
     "rated_power": "Rated power",
     "warranty": "Warranty",
@@ -233,7 +234,8 @@
         "कम"
       ],
       "overall": "कुल मिलाकर",
-      "overall_why": "इस डिवाइस के सभी खतरनाक पदार्थों का औसत।"
+      "overall_why": "इस डिवाइस के सभी खतरनाक पदार्थों का औसत।",
+      "algo": "एल्गोरिदम देखें"
     },
     "rated_power": "रेटेड पावर",
     "warranty": "वारंटी",
@@ -374,7 +376,8 @@
         "ಕಡಿಮೆ"
       ],
       "overall": "ಒಟ್ಟಾರೆ",
-      "overall_why": "ಈ ಸಾಧನದ ಎಲ್ಲಾ ಅಪಾಯಕಾರಿ ವಸ್ತುಗಳ ಸರಾಸರಿ."
+      "overall_why": "ಈ ಸಾಧನದ ಎಲ್ಲಾ ಅಪಾಯಕಾರಿ ವಸ್ತುಗಳ ಸರಾಸರಿ.",
+      "algo": "ಅಲ್ಗಾರಿದಮ್ ನೋಡಿ"
     },
     "rated_power": "ರೇಟೆಡ್ ಪವರ್",
     "warranty": "ವಾರಂಟಿ",

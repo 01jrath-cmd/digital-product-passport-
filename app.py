@@ -356,11 +356,23 @@ section.main, [data-testid="stMain"] { scroll-behavior: smooth; }
 """
 
 
-def hazard_meter(meter):
+def hazard_meter(meter, device_id=None):
     """Speedtest-style Hazard-o-meter (hazardometer.html), filled with this device's scores."""
     with open("hazardometer.html", encoding="utf-8") as f:
-        html = f.read().replace("__DATA__", json.dumps({**meter, "ui": ui("meter")}, ensure_ascii=False))
+        html = f.read().replace("__DATA__", json.dumps(
+            {**meter, "ui": ui("meter"), "device_id": device_id, "lang": current_lang()}, ensure_ascii=False))
     components.html(html, height=720)
+
+
+def hazard_algorithm_page(d):
+    """'View algorithm' page for the Hazard-o-meter: how the scores, level, colour and needle are worked out."""
+    st.markdown(f'<a href="?id={d["id"]}&lang={current_lang()}" target="_self">← {d["device"]} passport</a>',
+                unsafe_allow_html=True)
+    meter = next(sec["hazard_meter"] for sec in d["sections"] if sec.get("hazard_meter"))
+    data = {"id": d["id"], "device": d["device"], "hazard_meter": meter}
+    with open("hazard_algorithm.html", encoding="utf-8") as f:
+        html = f.read().replace("__DATA__", json.dumps(data, ensure_ascii=False))
+    components.html(html, height=3200)
 
 
 def second_life_road(data, device_id):
@@ -456,7 +468,7 @@ def passport_page(d, prices, sources):
             st.markdown(f"*{d['tagline']}*")
     if meter:
         with right:
-            hazard_meter(meter)
+            hazard_meter(meter, d["id"])
 
     # Recommendation and key numbers
     label, kind, reason = recommend(d)
@@ -753,6 +765,8 @@ if item_id:
         st.error(ui("not_found").format(id=item_id))
     elif st.query_params.get("view") == "algorithm" and device.get("second_life"):
         algorithm_page(device)
+    elif st.query_params.get("view") == "hazard_algorithm" and any(s.get("hazard_meter") for s in device["sections"]):
+        hazard_algorithm_page(device)
     else:
         passport_page(device, prices, sources)
 else:
