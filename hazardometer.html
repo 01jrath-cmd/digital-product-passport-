@@ -47,18 +47,28 @@
   .hm-again { display:none; margin:10px auto 0; background:transparent; color:#26d0ce; border:1.5px solid #26d0ce;
               border-radius:20px; padding:6px 18px; font-size:13px; cursor:pointer; }
   .hm-note { text-align:center; font-size:11.5px; color:var(--muted); margin-top:12px; }
-  #hm { position:relative; }
-  .hm-algo { position:absolute; top:14px; right:14px; text-decoration:none; font-weight:700; font-size:12.5px; color:#0b0c1a;
+  /* header row: title + subtitle on the left, "View algorithm" on the right */
+  .hm-head { display:flex; flex-wrap:nowrap; justify-content:space-between; align-items:flex-start; gap:10px; margin:0 4px 14px; }
+  .hm-titles { flex:1 1 auto; min-width:0; }
+  .hm-head .hm-title, .hm-head .hm-sub { text-align:left; }
+  .hm-head .hm-sub { margin:0; }
+  .hm-algo { flex:0 0 auto; margin-left:auto; text-decoration:none; font-weight:700; font-size:12.5px; color:#0b0c1a;
              background:linear-gradient(120deg,#26d0ce,#9b5cf6); padding:6px 12px; border-radius:999px; white-space:nowrap;
              box-shadow:0 4px 12px rgba(155,92,246,.35); transition:transform .15s; }
   .hm-algo:hover { transform:translateY(-1px); }
-  @media (max-width:500px) { .hm-algo { position:static; display:table; margin:0 auto 12px; } }
+  .hm-head .hm-title { white-space:nowrap; }
+  @media (max-width:420px) { .hm-algo { font-size:11.5px; padding:5px 10px; }
+                             .hm-head .hm-title { font-size:17px; letter-spacing:0; } .hm-head .hm-sub { font-size:11.5px; } }
   @media (max-width:420px){ .hm-labels{ font-size:11px; } .hm-legend{ gap:6px; } .hm-bar{ width:12px; } }
 </style>
 
-<div class="hm-title" id="hmTitle">HAZARD-O-METER</div>
-<div class="hm-sub" id="hmSub">Pick a substance and press GO</div>
-<a class="hm-algo" id="hmAlgo" target="_blank" rel="noopener">⚙️ <span id="hmAlgoTxt">View algorithm</span></a>
+<div class="hm-head">
+  <div class="hm-titles">
+    <div class="hm-title" id="hmTitle">HAZARD-O-METER</div>
+    <div class="hm-sub" id="hmSub">Pick a substance and press GO</div>
+  </div>
+  <a class="hm-algo" id="hmAlgo" target="_blank" rel="noopener">⚙️ <span id="hmAlgoTxt">View algorithm</span></a>
+</div>
 <div class="hm-chips" id="hmChips"></div>
 
 <div class="hm-body">
