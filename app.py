@@ -449,10 +449,13 @@ def passport_page(d, prices, sources):
 
     # Recommendation and key numbers
     label, kind, reason = recommend(d)
-    if label:
+    hide_summary = d.get("hide_summary", False)            # device set to show only the Journey Road here
+    if label and not hide_summary:
         show_message(kind, f"**{ui('recommendation')}: {label}**  \n{reason}")
     rows = metal_value_rows(d, prices, sources) if d.get("value_basis") else []
-    if d.get("metrics"):                                   # numbers given in this device's document
+    if hide_summary:
+        pass
+    elif d.get("metrics"):                                 # numbers given in this device's document
         cols = st.columns(len(d["metrics"]))
         for col, m in zip(cols, d["metrics"]):
             col.metric(ui(m["key"]), m["value"])

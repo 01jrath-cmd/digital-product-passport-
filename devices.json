@@ -12,6 +12,7 @@
       "weight_g": 2900,
       "condition": "Working",
       "status": "In use",
+      "hide_summary": true,
       "second_life": {
         "_note": "Team estimates in months for a working unit with light daily use, based on section 6 (upgrade options).",
         "icon": "💻",
