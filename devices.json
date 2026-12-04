@@ -12,6 +12,44 @@
       "weight_g": 2900,
       "condition": "Working",
       "status": "In use",
+      "second_life": {
+        "_note": "Team estimates in months for a working unit with light daily use, based on section 6 (upgrade options).",
+        "icon": "💻",
+        "default_use": "lab",
+        "uses": [
+          {
+            "id": "linux",
+            "base": 12
+          },
+          {
+            "id": "lab",
+            "base": 18
+          },
+          {
+            "id": "parts",
+            "base": 30,
+            "no_upgrades": true
+          }
+        ],
+        "upgrades": [
+          {
+            "id": "ssd",
+            "add": 9
+          },
+          {
+            "id": "ram",
+            "add": 6
+          },
+          {
+            "id": "clean",
+            "add": 6
+          },
+          {
+            "id": "batt",
+            "add": 3
+          }
+        ]
+      },
       "value_basis": {
         "_note": "Amounts used for the live metal-value estimate (middle of each range in section 4)",
         "gold_mg": 120,

@@ -108,7 +108,42 @@
     "soleplate": "Soleplate",
     "battery": "Battery",
     "ram_storage": "RAM / Storage",
-    "display": "Display"
+    "display": "Display",
+    "road": {
+      "title": "🛣️ Second-life journey",
+      "sub": "Pick a second-life use and the upgrades done to see how long this device can keep going.",
+      "tag": "of second life",
+      "use_h": "1. Second-life use",
+      "up_h": "2. Upgrades done",
+      "today": "Today",
+      "base": "Base life",
+      "base_word": "base",
+      "note": "Team estimates for light daily use, based on the upgrade options in this passport.",
+      "year": "year",
+      "years": "years",
+      "month": "month",
+      "months": "months",
+      "short": {
+        "year": "yr",
+        "years": "yr",
+        "month": "mo",
+        "months": "mo"
+      },
+      "names": {
+        "linux": "Home PC (light Linux)",
+        "lab": "Offline lab / teaching PC",
+        "parts": "Spare-parts donor",
+        "ssd": "HDD → SATA SSD",
+        "ram": "RAM to 2 GB",
+        "clean": "Clean fan + thermal paste",
+        "batt": "New battery"
+      },
+      "subs": {
+        "linux": "browsing, documents",
+        "lab": "few hours a day",
+        "parts": "RAM, charger, drive, keyboard"
+      }
+    }
   },
   "hi": {
     "banner_name": "डिजिटल उत्पाद पासपोर्ट",
@@ -213,7 +248,42 @@
     "soleplate": "सोलप्लेट",
     "battery": "बैटरी",
     "ram_storage": "RAM / स्टोरेज",
-    "display": "डिस्प्ले"
+    "display": "डिस्प्ले",
+    "road": {
+      "title": "🛣️ दूसरे जीवन की यात्रा",
+      "sub": "दूसरे जीवन का उपयोग और किए गए अपग्रेड चुनें, और देखें कि यह डिवाइस कितने समय तक चल सकता है।",
+      "tag": "का दूसरा जीवन",
+      "use_h": "1. दूसरे जीवन का उपयोग",
+      "up_h": "2. किए गए अपग्रेड",
+      "today": "आज",
+      "base": "मूल जीवन",
+      "base_word": "मूल",
+      "note": "हल्के दैनिक उपयोग के लिए टीम का अनुमान, इस पासपोर्ट में दिए अपग्रेड विकल्पों के आधार पर।",
+      "year": "साल",
+      "years": "साल",
+      "month": "महीना",
+      "months": "महीने",
+      "short": {
+        "year": "साल",
+        "years": "साल",
+        "month": "मही.",
+        "months": "मही."
+      },
+      "names": {
+        "linux": "घरेलू PC (हल्का Linux)",
+        "lab": "ऑफ़लाइन लैब / शिक्षण PC",
+        "parts": "स्पेयर पार्ट्स का स्रोत",
+        "ssd": "HDD → SATA SSD",
+        "ram": "RAM 2 GB तक",
+        "clean": "फ़ैन की सफ़ाई + थर्मल पेस्ट",
+        "batt": "नई बैटरी"
+      },
+      "subs": {
+        "linux": "ब्राउज़िंग, दस्तावेज़",
+        "lab": "दिन में कुछ घंटे",
+        "parts": "RAM, चार्जर, ड्राइव, कीबोर्ड"
+      }
+    }
   },
   "kn": {
     "banner_name": "ಡಿಜಿಟಲ್ ಉತ್ಪನ್ನ ಪಾಸ್‌ಪೋರ್ಟ್",
@@ -318,6 +388,41 @@
     "soleplate": "ಸೋಲ್‌ಪ್ಲೇಟ್",
     "battery": "ಬ್ಯಾಟರಿ",
     "ram_storage": "RAM / ಸಂಗ್ರಹಣೆ",
-    "display": "ಡಿಸ್‌ಪ್ಲೇ"
+    "display": "ಡಿಸ್‌ಪ್ಲೇ",
+    "road": {
+      "title": "🛣️ ಎರಡನೇ ಜೀವನದ ಪ್ರಯಾಣ",
+      "sub": "ಎರಡನೇ ಜೀವನದ ಬಳಕೆ ಮತ್ತು ಮಾಡಿದ ಅಪ್‌ಗ್ರೇಡ್‌ಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ, ಈ ಸಾಧನ ಎಷ್ಟು ಕಾಲ ಕೆಲಸ ಮಾಡಬಹುದು ಎಂದು ನೋಡಿ.",
+      "tag": "ಎರಡನೇ ಜೀವನ",
+      "use_h": "1. ಎರಡನೇ ಜೀವನದ ಬಳಕೆ",
+      "up_h": "2. ಮಾಡಿದ ಅಪ್‌ಗ್ರೇಡ್‌ಗಳು",
+      "today": "ಇಂದು",
+      "base": "ಮೂಲ ಜೀವನ",
+      "base_word": "ಮೂಲ",
+      "note": "ಲಘು ದೈನಂದಿನ ಬಳಕೆಗೆ ತಂಡದ ಅಂದಾಜು, ಈ ಪಾಸ್‌ಪೋರ್ಟ್‌ನ ಅಪ್‌ಗ್ರೇಡ್ ಆಯ್ಕೆಗಳನ್ನು ಆಧರಿಸಿ.",
+      "year": "ವರ್ಷ",
+      "years": "ವರ್ಷ",
+      "month": "ತಿಂಗಳು",
+      "months": "ತಿಂಗಳು",
+      "short": {
+        "year": "ವ.",
+        "years": "ವ.",
+        "month": "ತಿಂ.",
+        "months": "ತಿಂ."
+      },
+      "names": {
+        "linux": "ಮನೆ PC (ಹಗುರ Linux)",
+        "lab": "ಆಫ್‌ಲೈನ್ ಲ್ಯಾಬ್ / ಬೋಧನಾ PC",
+        "parts": "ಬಿಡಿಭಾಗಗಳ ಮೂಲ",
+        "ssd": "HDD → SATA SSD",
+        "ram": "RAM 2 GB ವರೆಗೆ",
+        "clean": "ಫ್ಯಾನ್ ಸ್ವಚ್ಛತೆ + ಥರ್ಮಲ್ ಪೇಸ್ಟ್",
+        "batt": "ಹೊಸ ಬ್ಯಾಟರಿ"
+      },
+      "subs": {
+        "linux": "ಬ್ರೌಸಿಂಗ್, ದಾಖಲೆಗಳು",
+        "lab": "ದಿನಕ್ಕೆ ಕೆಲವು ಗಂಟೆ",
+        "parts": "RAM, ಚಾರ್ಜರ್, ಡ್ರೈವ್, ಕೀಬೋರ್ಡ್"
+      }
+    }
   }
 }

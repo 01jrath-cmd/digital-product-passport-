@@ -1,0 +1,130 @@
+<!-- Second-Life Journey Road: how long this device can keep going in a second life.
+     app.py replaces __DATA__ with this device's durations (devices.json "second_life") and the UI text. -->
+<div id="sl">
+<style>
+  #sl { --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --teal:#0ea5a4;
+        font-family: "Source Sans 3", "Segoe UI", Roboto, Arial, sans-serif; color:var(--ink);
+        background: rgba(255,255,255,.82); border-radius:16px; padding:16px 16px 14px;
+        box-shadow: 0 4px 18px rgba(15,23,42,.07); }
+  #sl * { box-sizing:border-box; }
+  #sl h2 { font-size:18px; margin:0 0 2px; font-weight:700; }
+  #sl .sub { color:var(--muted); font-size:13.5px; margin:0 0 6px; }
+  #sl .road { position:relative; height:150px; margin:4px 4px 0; }
+  #sl .track { position:absolute; left:0; right:0; top:70px; height:26px; background:#334155; border-radius:13px; overflow:hidden; }
+  #sl .dash { position:absolute; left:0; right:0; top:12px; height:2px;
+              background:repeating-linear-gradient(90deg,#fff 0 14px,transparent 14px 28px); opacity:.6; }
+  #sl .seg { position:absolute; top:0; bottom:0; opacity:.92; transition: left .8s ease, width .8s ease; }
+  #sl .car { position:absolute; top:28px; font-size:36px; transform:translateX(-50%); left:4%;
+             transition: left 1.6s cubic-bezier(.4,0,.2,1); }
+  #sl .car.go { animation: slbump .25s ease-in-out infinite; }
+  @keyframes slbump { 50% { margin-top:-3px; } }
+  #sl .flag { position:absolute; top:34px; font-size:26px; transform:translateX(-20%); transition:left .8s ease; }
+  #sl .tick { position:absolute; top:104px; font-size:11.5px; color:var(--muted); transform:translateX(-50%); white-space:nowrap; }
+  #sl .tick::before { content:""; position:absolute; left:50%; top:-10px; width:1px; height:8px; background:#94a3b8; }
+  #sl .seglabels { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; font-size:12.5px; margin-top:2px; }
+  #sl .seglabels span { padding:3px 9px; border-radius:999px; color:#fff; font-weight:600; }
+  #sl .result { display:flex; align-items:baseline; gap:10px; justify-content:center; flex-wrap:wrap; margin:10px 0 2px; }
+  #sl .result .big { font-size:36px; font-weight:800; letter-spacing:-.5px; }
+  #sl .result .tag { font-size:13px; color:var(--muted); }
+  #sl h3 { font-size:12.5px; text-transform:uppercase; letter-spacing:1px; color:var(--muted); margin:12px 0 8px; }
+  #sl .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  #sl .chip { border:1.5px solid var(--line); background:#fff; border-radius:12px; padding:8px 12px; font:inherit;
+              font-size:13.5px; cursor:pointer; text-align:left; color:var(--ink); }
+  #sl .chip small { display:block; color:var(--muted); font-size:11.5px; }
+  #sl .chip.on { border-color:var(--teal); background:#ecfeff; box-shadow:0 0 0 2px rgba(14,165,164,.15) inset; }
+  #sl .chip:disabled { opacity:.4; cursor:not-allowed; }
+  #sl .note { font-size:11.5px; color:var(--muted); text-align:center; margin:10px 0 0; }
+  @media (max-width:520px) { #sl .result .big { font-size:28px; } #sl .chip { font-size:13px; } }
+</style>
+  <h2 id="slTitle"></h2>
+  <p class="sub" id="slSub"></p>
+  <div class="road" id="slRoad">
+    <div class="track"><div id="slSegs"></div><div class="dash"></div></div>
+    <div class="flag" id="slFlag">🏁</div>
+    <div class="car" id="slCar">💻</div>
+  </div>
+  <div class="seglabels" id="slLabels"></div>
+  <div class="result"><span class="big" id="slTotal"></span><span class="tag" id="slTag"></span></div>
+  <h3 id="slUseH"></h3>
+  <div class="chips" id="slUses"></div>
+  <h3 id="slUpH"></h3>
+  <div class="chips" id="slUps"></div>
+  <p class="note" id="slNote"></p>
+</div>
+
+<script>
+(function () {
+  const D = __DATA__;                       // { uses:[{id,base}], upgrades:[{id,add}], default_use, icon, ui:{...} }
+  const T = D.ui, MAX = 48, BASE_COLOR = "#16a34a";
+  const COLORS = { ssd:"#2563eb", ram:"#8b5cf6", clean:"#f59e0b", batt:"#e11d48" };
+  let use = D.default_use || D.uses[0].id; const on = new Set(); let seen = false;
+  const $ = id => document.getElementById(id);
+
+  function fmt(m, short) {
+    const y = Math.floor(m / 12), r = m % 12, w = short ? T.short : T;
+    const yy = y ? y + " " + (y > 1 ? w.years : w.year) : "", mm = r ? r + " " + (r > 1 ? w.months : w.month) : "";
+    return (yy && mm) ? yy + " " + mm : (yy || mm || "0 " + w.months);
+  }
+  function parts() {
+    const u = D.uses.find(x => x.id === use), list = [{ name:T.base, months:u.base, color:BASE_COLOR }];
+    if (!u.no_upgrades) D.upgrades.forEach(x => { if (on.has(x.id)) list.push({ name:T.names[x.id], months:x.add, color:COLORS[x.id] || "#0ea5a4" }); });
+    return list;
+  }
+
+  $("slTitle").textContent = T.title; $("slSub").textContent = T.sub; $("slTag").textContent = T.tag;
+  $("slUseH").textContent = T.use_h; $("slUpH").textContent = T.up_h; $("slNote").textContent = T.note;
+  $("slCar").textContent = D.icon || "💻";
+
+  const uses = $("slUses"), ups = $("slUps");
+  D.uses.forEach(u => {
+    const b = document.createElement("button"); b.className = "chip" + (u.id === use ? " on" : "");
+    b.innerHTML = T.names[u.id] + "<small>" + (T.subs[u.id] || "") + " · " + T.base_word + " " + fmt(u.base) + "</small>";
+    b.onclick = () => { use = u.id; [...uses.children].forEach(c => c.classList.remove("on")); b.classList.add("on"); draw(); };
+    uses.appendChild(b);
+  });
+  D.upgrades.forEach(u => {
+    const b = document.createElement("button"); b.className = "chip";
+    b.innerHTML = "<span style='color:" + (COLORS[u.id] || "#0ea5a4") + "'>●</span> " + T.names[u.id] + "<small>+" + fmt(u.add) + "</small>";
+    b.onclick = () => { on.has(u.id) ? on.delete(u.id) : on.add(u.id); b.classList.toggle("on"); draw(); };
+    ups.appendChild(b);
+  });
+  [0, 6, 12, 24, 36, 48].forEach(m => {
+    const d = document.createElement("div"); d.className = "tick";
+    d.style.left = (m / MAX * 92 + 4) + "%"; d.textContent = m === 0 ? T.today : fmt(m, true);
+    $("slRoad").appendChild(d);
+  });
+
+  function draw() {
+    const u = D.uses.find(x => x.id === use);
+    [...ups.children].forEach(b => b.disabled = !!u.no_upgrades);
+    const segs = $("slSegs"); segs.innerHTML = ""; let acc = 0;
+    parts().forEach(p => {
+      const s = document.createElement("div"); s.className = "seg";
+      s.style.left = (acc / MAX * 92 + 4) + "%"; s.style.width = (p.months / MAX * 92) + "%"; s.style.background = p.color;
+      segs.appendChild(s); acc += p.months;
+    });
+    const end = Math.min(acc, MAX) / MAX * 92 + 4;
+    $("slFlag").style.left = end + "%";
+    $("slTotal").textContent = fmt(acc);
+    $("slLabels").innerHTML = parts().map(p => `<span style="background:${p.color}">${p.name} · ${fmt(p.months)}</span>`).join("");
+    if (seen) drive(end);
+  }
+  function drive(end) {
+    const car = $("slCar");
+    car.style.transition = "none"; car.style.left = "4%"; car.classList.add("go");
+    requestAnimationFrame(() => requestAnimationFrame(() => { car.style.transition = ""; car.style.left = end + "%"; }));
+    clearTimeout(drive.t); drive.t = setTimeout(() => car.classList.remove("go"), 1650);
+  }
+  draw();
+
+  // The laptop drives off the first time the road scrolls into view
+  new IntersectionObserver(function (es) {
+    if (!seen && es[0].isIntersecting) { seen = true; draw(); }
+  }, { threshold: 0.4 }).observe($("slRoad"));
+
+  // Make this frame exactly as tall as its content (works on phones too)
+  function fit() { try { window.frameElement.style.height = $("sl").offsetHeight + 4 + "px"; } catch (e) {} }
+  window.addEventListener("load", fit); window.addEventListener("resize", fit); setTimeout(fit, 300);
+  new ResizeObserver(fit).observe($("sl"));
+})();
+</script>

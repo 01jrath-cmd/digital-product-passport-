@@ -363,6 +363,13 @@ def hazard_meter(meter):
     components.html(html, height=720)
 
 
+def second_life_road(data):
+    """Second-Life Journey Road (second_life.html): pick a use and upgrades, the device drives to its finish line."""
+    with open("second_life.html", encoding="utf-8") as f:
+        html = f.read().replace("__DATA__", json.dumps({**data, "ui": ui("road")}, ensure_ascii=False))
+    components.html(html, height=560)
+
+
 def table_of_contents(d):
     """Collapsible table of contents. Clicking an entry scrolls to it; visited entries go grey."""
     items = [(("&nbsp;&nbsp;&nbsp;&nbsp;" if sec.get("level") == 2 else "") + sec["title"], sec["anchor"])
@@ -455,10 +462,13 @@ def passport_page(d, prices, sources):
         c2.metric(ui("age"), f"{date.today().year - int(d['year'])} {ui('years')}")
         c3.metric(ui("metal_value"), f"Rs {sum(r[3] for r in rows):,.0f}")
 
-    st.markdown(f"**{ui('lifecycle')}**")
-    step = STATUS_STEPS.index(d["status"]) if d["status"] in STATUS_STEPS else 0
-    st.progress((step + 1) / len(STATUS_STEPS))
-    st.write("  →  ".join(f"**{s}**" if i == step else s for i, s in enumerate(ui("status_steps"))))
+    if d.get("second_life"):                # Journey Road: how long a second life can last
+        second_life_road(d["second_life"])
+    else:
+        st.markdown(f"**{ui('lifecycle')}**")
+        step = STATUS_STEPS.index(d["status"]) if d["status"] in STATUS_STEPS else 0
+        st.progress((step + 1) / len(STATUS_STEPS))
+        st.write("  →  ".join(f"**{s}**" if i == step else s for i, s in enumerate(ui("status_steps"))))
     st.divider()
 
     # Table of contents: built from this device's sections, so every device gets one
