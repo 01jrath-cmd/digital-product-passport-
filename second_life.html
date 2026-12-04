@@ -21,6 +21,8 @@
   #sl .flag { position:absolute; top:34px; font-size:26px; transform:translateX(-20%); transition:left .8s ease; }
   #sl .tick { position:absolute; top:104px; font-size:11.5px; color:var(--muted); transform:translateX(-50%); white-space:nowrap; }
   #sl .tick::before { content:""; position:absolute; left:50%; top:-10px; width:1px; height:8px; background:#94a3b8; }
+  #sl .tick.half { font-size:10.5px; }
+  @media (max-width:520px) { #sl .tick.half { color:transparent; } }   /* phones: keep the half-year marks, hide their labels so text doesn't overlap */
   #sl .seglabels { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; font-size:12.5px; margin-top:2px; }
   #sl .seglabels span { padding:3px 9px; border-radius:999px; color:#fff; font-weight:600; }
   #sl .result { display:flex; align-items:baseline; gap:10px; justify-content:center; flex-wrap:wrap; margin:10px 0 2px; }
@@ -88,11 +90,15 @@
     b.onclick = () => { on.has(u.id) ? on.delete(u.id) : on.add(u.id); b.classList.toggle("on"); draw(); };
     ups.appendChild(b);
   });
-  [0, 6, 12, 24, 36, 48].forEach(m => {
-    const d = document.createElement("div"); d.className = "tick";
-    d.style.left = (m / MAX * 92 + 4) + "%"; d.textContent = m === 0 ? T.today : fmt(m, true);
+  for (let m = 0; m <= MAX; m += 6) {               // a mark every 6 months
+    const d = document.createElement("div"), half = m % 12 !== 0;
+    d.className = "tick" + (half && m > 6 ? " half" : "");
+    d.style.left = (m / MAX * 92 + 4) + "%";
+    d.textContent = m === 0 ? T.today
+                  : m === 6 ? "6 " + T.short.months
+                  : (m / 12) + " " + (m === 12 ? T.short.year : T.short.years);   // 1 yr, 1.5 yr, 2 yr ...
     $("slRoad").appendChild(d);
-  });
+  }
 
   function draw() {
     const u = D.uses.find(x => x.id === use);
