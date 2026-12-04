@@ -58,29 +58,7 @@
 </div>
 
 <div class="card">
-  <h2><span class="n">1</span>Problem statement</h2>
-  <p>Given one device and how it will be reused, estimate <b>how many more months it can stay useful</b> before it should be sent for safe recycling.
-     The answer is shown as a duration (months / years) on the Journey Road.</p>
-  <div class="grid2">
-    <div class="mini"><b>Input</b><span>Device record from the passport + the visitor's choice of use and upgrades</span></div>
-    <div class="mini"><b>Output</b><span>Second-life duration <span class="mono">L</span> in months, split by contribution (base + each upgrade)</span></div>
-  </div>
-</div>
-
-<div class="card">
-  <h2><span class="n">2</span>Where the data comes from</h2>
-  <p class="muted">There is no separate server database. All data lives in <code>devices.json</code>, the same JSON file that builds every passport page.</p>
-  <div class="tblwrap"><table>
-    <tr><th>Data</th><th>Source</th><th>Used for</th></tr>
-    <tr><td>Year, condition, status</td><td><code>devices.json</code> → device record</td><td>Eligibility check (can it have a second life at all?)</td></tr>
-    <tr><td>Upgrade options: SSD possible, RAM up to 2 GB, removable battery, serviceable fan</td><td>Passport <b>section 6</b> (from the Dell owner's and service manual)</td><td>Which upgrades are allowed for this model</td></tr>
-    <tr><td>Battery life ≈ 300 charge cycles</td><td>Passport <b>section 1</b></td><td>Why a new battery adds only a little life</td></tr>
-    <tr><td>Base life per use, months added per upgrade</td><td><code>devices.json</code> → <code>second_life</code> (team estimates)</td><td>The numbers in the formula below</td></tr>
-  </table></div>
-</div>
-
-<div class="card">
-  <h2><span class="n">3</span>The model</h2>
+  <h2><span class="n">1</span>The model</h2>
   <div class="formula">L = min( L<sub>max</sub> , B(u) + Σ<sub>k</sub> x<sub>k</sub> · Δ<sub>k</sub> )</div>
   <div class="tblwrap"><table class="where">
     <tr><td>L</td><td>predicted second-life duration (months)</td></tr>
@@ -94,12 +72,7 @@
 </div>
 
 <div class="card">
-  <h2><span class="n">4</span>Parameters for this device</h2>
-  <div class="tblwrap"><table id="alParams"></table></div>
-</div>
-
-<div class="card">
-  <h2><span class="n">5</span>Flowchart</h2>
+  <h2><span class="n">2</span>Flowchart</h2>
   <svg class="flow" viewBox="0 0 640 520" role="img" aria-label="Flowchart of the second-life algorithm">
     <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#475569"/></marker></defs>
     <g font-family="Segoe UI, Arial" font-size="13" text-anchor="middle">
@@ -126,7 +99,7 @@
 </div>
 
 <div class="card">
-  <h2><span class="n">6</span>Pseudocode</h2>
+  <h2><span class="n">3</span>Pseudocode</h2>
 <pre><span class="k">function</span> <span class="f">second_life</span>(device, use, upgrades):
     <span class="c"># Step 1: eligibility gate</span>
     <span class="k">if</span> device.status == <span class="s">"Recycled"</span> <span class="k">or</span> device.condition == <span class="s">"Not repairable"</span>:
@@ -149,33 +122,11 @@
 </div>
 
 <div class="card">
-  <h2><span class="n">7</span>Run it live</h2>
+  <h2><span class="n">4</span>Run it live</h2>
   <p class="muted">Pick inputs and watch each step of the algorithm execute.</p>
   <div class="chips" id="alUses"></div>
   <div class="chips" id="alUps"></div>
   <div class="console" id="alConsole"></div>
-</div>
-
-<div class="card">
-  <h2><span class="n">8</span>Assumptions and limitations</h2>
-  <ul>
-    <li>Light daily use (a few hours a day), as in the carbon-footprint section of the passport.</li>
-    <li>Upgrade effects are <b>added independently</b>; real interactions between parts are ignored.</li>
-    <li>The month values are <b>engineering estimates by the team</b>, reasoned from the device's specifications. They are not learned from a dataset, so they are a guide, not a guarantee.</li>
-    <li>The 4-year cap reflects that a 2006 laptop has many ageing parts (hinges, screen backlight, motherboard capacitors) that no upgrade fixes.</li>
-  </ul>
-</div>
-
-<div class="card future">
-  <h2><span class="n">9</span>Future scope: a machine-learning version <span class="tag">NOT BUILT YET</span></h2>
-  <p>With real data from many devices, the fixed numbers above could be <b>learned</b> instead of estimated:</p>
-  <div class="grid2">
-    <div class="mini"><b>① Collect data</b><span>For each device: age, hours used, hard-drive health (SMART), battery cycle count, repairs done, and the date it finally stopped working.</span></div>
-    <div class="mini"><b>② Features</b><span>Age, usage hours, drive health, battery wear, upgrades done, use type.</span></div>
-    <div class="mini"><b>③ Model</b><span>Survival analysis (e.g. Cox proportional-hazards) or a gradient-boosted regression to predict remaining months.</span></div>
-    <div class="mini"><b>④ Evaluate and deploy</b><span>Test on devices not used for training (error in months), then replace B(u) and Δₖ in this page with the model's predictions.</span></div>
-  </div>
-  <p class="muted" style="margin-top:10px">The present rule-based model is the first step: it defines the inputs and outputs that a learned model would later use.</p>
 </div>
 
 </div>
@@ -205,7 +156,7 @@
   S.uses.forEach(u => rows += `<tr><td class="mono">B(${u.id})</td><td>${NAMES[u.id]}</td><td><b>${u.base}</b></td><td>${WHY[u.id]}</td></tr>`);
   S.upgrades.forEach(k => rows += `<tr><td class="mono">Δ(${k.id})</td><td>${NAMES[k.id]}</td><td><b>+${k.add}</b></td><td>${WHY[k.id]}</td></tr>`);
   rows += `<tr><td class="mono">L<sub>max</sub></td><td>Maximum second life</td><td><b>${MAX}</b></td><td>Cap for a device made in ${D.year}.</td></tr>`;
-  $("alParams").innerHTML = rows;
+  if ($("alParams")) $("alParams").innerHTML = rows;
 
   // Live run
   let use = S.default_use || S.uses[0].id; const on = new Set();
