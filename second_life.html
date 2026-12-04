@@ -106,7 +106,8 @@
     const segs = $("slSegs"); segs.innerHTML = ""; let acc = 0;
     parts().forEach(p => {
       const s = document.createElement("div"); s.className = "seg";
-      s.style.left = (acc / MAX * 92 + 4) + "%"; s.style.width = (p.months / MAX * 92) + "%"; s.style.background = p.color;
+      const lead = acc === 0 ? 4 : 0;                // first stretch also fills the rounded start of the road
+      s.style.left = (acc / MAX * 92 + 4 - lead) + "%"; s.style.width = (p.months / MAX * 92 + lead) + "%"; s.style.background = p.color;
       segs.appendChild(s); acc += p.months;
     });
     const end = Math.min(acc, MAX) / MAX * 92 + 4;
