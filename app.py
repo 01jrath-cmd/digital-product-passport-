@@ -566,6 +566,11 @@ div[data-testid="stDialog"] > div {
                      animation: eq .8s ease-in-out infinite; }
 .lang-wait .bars i:nth-child(2) { animation-delay:.2s; } .lang-wait .bars i:nth-child(3) { animation-delay:.4s; }
 @keyframes eq { 0%,100% { transform:scaleY(.4); } 50% { transform:scaleY(1.2); } }
+.lang-skip { text-align:center; margin:-4px 0 14px; }
+.lang-skip button { font: inherit; font-size:.92rem; font-weight:700; cursor:pointer; color:#0f172a;
+                    background:rgba(255,255,255,.85); border:1.5px solid #94a3b8; border-radius:30px; padding:7px 18px;
+                    transition: background .2s, border-color .2s; }
+.lang-skip button:hover { background:#fff; border-color:#0ea5e9; }
 @media (max-width:600px) {
   .lang-cards { grid-template-columns:1fr; } .lang-card { min-height:88px; }
   .lang-head { flex-direction:column; gap:4px; } .lang-head .l1 { font-size:1.15rem; }
@@ -598,12 +603,27 @@ WELCOME_AUDIO_HTML = """
   function unlock() {
     cards().forEach(function (c) { c.classList.remove("lang-locked"); });
     const b = box(); if (b) b.innerHTML = TXT.done;
+    const s = pd.getElementById("lang-skip"); if (s) s.remove();
+  }
+  // "Skip" button under the welcome line: stops the message and unlocks the language cards at once
+  function addSkip() {
+    const b = box(); if (!b || pd.getElementById("lang-skip")) return;
+    const s = pd.createElement("div");
+    s.className = "lang-skip"; s.id = "lang-skip";
+    s.innerHTML = '<button type="button">⏭️ Tap here to skip the welcome message</button>';
+    b.insertAdjacentElement("afterend", s);
+    s.querySelector("button").onclick = function () {
+      const w = P.__dppWelcome;
+      if (w) { w.audio.pause(); w.done = true; }
+      unlock();
+    };
   }
   function playing() { const b = box(); if (b) b.innerHTML = '<span class="bars"><i></i><i></i><i></i></span>' + TXT.playing; }
   if (P.__dppWelcome) {                        // already played (or playing) in this visit
-    if (P.__dppWelcome.done) unlock(); else playing();
+    if (P.__dppWelcome.done) unlock(); else { playing(); addSkip(); }
     return;
   }
+  addSkip();
   const audio = new P.Audio("__AUDIO__");
   P.__dppWelcome = { done: false, audio: audio };
   function finish() { P.__dppWelcome.done = true; unlock(); }
@@ -616,7 +636,8 @@ WELCOME_AUDIO_HTML = """
       b.innerHTML = '<button type="button" id="lang-wait-btn">' + TXT.tap + '</button>';
       pd.getElementById("lang-wait-btn").onclick = function () { audio.play().then(playing).catch(finish); };
       // Also start on the visitor's first click, tap or key press anywhere on the page
-      function anyTouch() {
+      function anyTouch(e) {
+        if (e && e.target && e.target.closest && e.target.closest("#lang-skip")) return;   // tapping Skip must not start the sound
         ["pointerdown", "keydown", "touchstart"].forEach(function (ev) { pd.removeEventListener(ev, anyTouch, true); });
         if (audio.paused && !P.__dppWelcome.done) audio.play().then(playing).catch(function () {});
       }
